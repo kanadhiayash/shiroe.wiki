@@ -71,3 +71,28 @@ flowchart LR
   MK <--> Mem[(memory/ flat)]
   PG -. "enforces policies" .-> Mem
   PO -. "logs patterns" .-> PJ["memory/patterns/PATTERNS.jsonl"]
+
+Core Flows:
+On startup or /start, Zeref loads AGENTS.md, then the user’s memory/hot.md and memory/index.md as context.
+On every write, memory-keeper updates the flat file log (ensuring no two processes write simultaneously).
+When a skill is triggered, it may read/write memory or propose new files (e.g. pattern-to-skill creates skills/drafts/).
+Team packs spin up multiple agents working together; outputs always go into team/<pack>/.
+csharp
+Copy
+
+## Memory System
+
+```markdown
+# Memory System
+
+Zeref’s memory is a **flat Markdown wiki** stored under the `memory/` directory in the project.
+
+memory/ ├── hot.md # <500 words — the last 3 sessions (read first) ├── index.md # Main domain index (read if hot.md insufficient) ├── DECISIONS.md # Important resolved questions (append-only) ├── OPEN_QUESTIONS.md # Unresolved questions needing answers ├── RISKS.md # Potential issues identified (high/med/low) ├── CONFLICTS.md # Contradictions flagged by the system ├── MEMORY.md # Freeform notes and context ├── patterns/ │ └── PATTERNS.jsonl # Append-only log of repeated tasks detected └── archive/ └── ... # Archived snapshots and older logs
+
+pgsql
+Copy
+
+- **Read Order (per AGENTS.md):** Agents read `hot.md` first (immediate context), then `index.md`. Individual domain pages are loaded only as needed.
+- **Append-only:** All entries in `memory/` are appended. Edits to `index.md` or `DECISIONS.md` always preserve history. `PATTERNS.jsonl` never overwrites old patterns.
+- **Session Hot Log:** Each session’s output (up to 500 words) is appended to `hot.md`. When `hot.md` is “full”, older text is moved into archived logs.
+- **Parent Sync (Optional):** When merging to a parent project, approved changes from these files are pushed as a new commit in the parent repository, preserving the author and timestamp.
