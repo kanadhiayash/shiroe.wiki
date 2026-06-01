@@ -72,7 +72,7 @@ flowchart LR
   PG -. "enforces policies" .-> Mem
   PO -. "logs patterns" .-> PJ["memory/patterns/PATTERNS.jsonl"]
 
-Core Flows:
+## Core Flows:
 On startup or /start, Zeref loads AGENTS.md, then the user’s memory/hot.md and memory/index.md as context.
 On every write, memory-keeper updates the flat file log (ensuring no two processes write simultaneously).
 When a skill is triggered, it may read/write memory or propose new files (e.g. pattern-to-skill creates skills/drafts/).
