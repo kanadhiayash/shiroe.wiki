@@ -1,5 +1,3 @@
-# Decision Log
-
 ## D1: Local-First Memory
 
 Store project memory in Markdown files controlled by the user.
