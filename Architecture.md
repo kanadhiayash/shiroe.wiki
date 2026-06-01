@@ -1,5 +1,3 @@
-# Architecture
-
 ## Overview
 
 Zeref OS is organized around a documentation-first architecture with four primary layers:
